@@ -12,6 +12,7 @@ with open('students_by_building.csv', 'r', encoding='utf-8') as file:
             continue
         buildings.append(i[0])
         number_of_students.append(int(i[2]))
-
-plt.pie(number_of_students, labels=buildings)
+counts = iter(number_of_students)
+plt.title('Распределение студентов по корпусам УУНиТ')
+plt.pie(number_of_students, labels=buildings, autopct=lambda i: str(next(counts)))
 plt.show()
