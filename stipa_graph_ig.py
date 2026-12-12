@@ -12,5 +12,5 @@ with open('stipa.csv', 'r', encoding='utf-8') as file:
 plt.bar(howmuch, number_of_students)
 plt.title('Число студентов, получающих разные размеры стипендии')
 plt.ylabel('Количество студентов')
-plt.xlabel('Размер стипендии')
+plt.xlabel('Размер стипендии (руб)')
 plt.show()
