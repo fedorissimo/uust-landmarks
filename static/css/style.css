@@ -1,0 +1,31 @@
+body {
+    background: #f7f7f9;
+    color: #24242c;
+}
+
+header {
+    background: #d51932;
+    border-radius: 0 0 20px 20px;
+}
+
+main.container {
+    max-width: 1150px;
+}
+
+.auth-card {
+    max-width: 420px;
+}
+
+.auth-card .form-control:focus {
+    border-color: #d51932;
+    box-shadow: 0 0 0 0.2rem #d5193226;
+}
+
+/* По умолчанию виден вход. При переходе на #register показываем регистрацию. */
+#register, #register:target ~ #login {
+    display: none;
+}
+
+#register:target {
+    display: block;
+}

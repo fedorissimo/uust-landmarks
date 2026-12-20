@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-card mx-auto bg-white rounded-4 shadow-sm p-4" id="register">
+    <h1 class="h3 mb-4">Регистрация</h1>
+    <form method="post" action="/register">
+        <label class="form-label fw-semibold" for="name">Имя</label>
+        <input class="form-control mb-3" id="name" name="name" autocomplete="name" required>
+        <label class="form-label fw-semibold" for="email">Электронная почта</label>
+        <input class="form-control mb-3" id="email" name="email" type="email" autocomplete="email" required>
+        <label class="form-label fw-semibold" for="password">Пароль</label>
+        <input class="form-control mb-3" id="password" name="password" type="password" autocomplete="new-password" required>
+        <label class="form-label fw-semibold" for="repeat">Повторите пароль</label>
+        <input class="form-control mb-3" id="repeat" name="repeat" type="password" autocomplete="new-password" required>
+        <button class="btn btn-danger w-100 py-2 fw-semibold" type="submit">Зарегистрироваться</button>
+    </form>
+    <p class="text-center small mt-4 mb-0">Уже есть аккаунт? <a class="link-danger" href="#login">Войти</a></p>
+</section>
+
+<section class="auth-card mx-auto bg-white rounded-4 shadow-sm p-4" id="login">
+    <h1 class="h3 mb-4">Вход</h1>
+    <form method="post" action="/login">
+        <label class="form-label fw-semibold" for="login-email">Электронная почта</label>
+        <input class="form-control mb-3" id="login-email" name="email" type="email" autocomplete="username" required>
+        <label class="form-label fw-semibold" for="login-password">Пароль</label>
+        <input class="form-control mb-3" id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="btn btn-danger w-100 py-2 fw-semibold" type="submit">Войти</button>
+    </form>
+    <p class="text-center small mt-4 mb-0">Нет аккаунта? <a class="link-danger" href="#register">Зарегистрироваться</a></p>
+</section>
+{% endblock %}
