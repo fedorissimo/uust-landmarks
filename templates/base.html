@@ -13,7 +13,22 @@
         <a href="/">
             <img src="{{ url_for('static', path='/img/logo.svg') }}" height="40" alt="Мой сайт — на главную">
         </a>
+        {% if user %}
+        <details class="position-relative">
+            <summary class="rounded-circle bg-white text-danger fw-bold text-center list-unstyled"
+                     style="width:44px;line-height:44px" aria-label="Меню пользователя">{{ user.username[:1]|upper }}</summary>
+            <div class="position-absolute end-0 mt-2 bg-white shadow rounded-4 p-3 z-3" style="min-width:200px">
+                <strong>{{ user.username }}</strong>
+                <div class="text-secondary small mb-2">{{ user.email }}</div>
+                <a class="btn btn-light w-100 mb-2" href="/profile">Мой профиль</a>
+                <form method="post" action="/logout">
+                    <button class="btn btn-outline-danger w-100">Выйти</button>
+                </form>
+            </div>
+        </details>
+        {% else %}
         <a class="btn btn-light text-danger fw-bold rounded-3 px-4" href="/login">Войти</a>
+        {% endif %}
     </header>
 
     <main class="container py-5">

@@ -1,6 +1,11 @@
 {% extends "base.html" %}
-
 {% block content %}
-    <h1 class="h3 mb-4">Главная</h1>
-    <p>Добро пожаловать на мой сайт!</p>
+{% set low = request.query_params.get('min_price','') %}
+{% set high = request.query_params.get('max_price','') %}
+{% set order = request.query_params.get('sort','') %}
+{% if places is defined %}
+  {% include "_catalog.html" %}
+{% else %}
+  {% include "_catalog_demo.html" %}
+{% endif %}
 {% endblock %}
