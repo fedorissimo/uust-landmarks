@@ -6,6 +6,13 @@
 {% if places is defined %}
   {% include "_catalog.html" %}
 {% else %}
-  {% include "_catalog_demo.html" %}
+  <link rel="stylesheet" href="/static/css/catalog.css?v=2">
+  <div class="food">
+    <div class="topline flex-wrap">
+      <h1>Где поесть</h1>
+      <a class="btn btn-danger add-place" href="/places/add">Добавить заведение</a>
+    </div>
+    <p class="text-secondary mt-3">В каталоге пока нет заведений.</p>
+  </div>
 {% endif %}
 {% endblock %}

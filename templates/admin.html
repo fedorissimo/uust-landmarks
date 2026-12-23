@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mx-auto" style="max-width: 900px">
+    <h1 class="h2 fw-bold mb-4">Администрирование</h1>
+    <nav class="d-flex gap-2 mb-4">
+        <a class="btn btn-outline-danger rounded-pill" href="#places">Заведения · {{ places|length }}</a>
+        <a class="btn btn-outline-danger rounded-pill" href="#reviews">Отзывы · {{ reviews|length }}</a>
+    </nav>
+    <section class="bg-white shadow-sm rounded-4 p-4 mb-4" id="places">
+        <h2 class="h4">Заведения</h2>
+        {% for p in places %}
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-top py-3">
+            <div class="text-break">
+                <a class="link-dark fw-semibold" href="/places/{{ p.place_id }}">{{ p.place_name }}</a>
+                <div class="small text-secondary">{{ p.address or 'Адрес не указан' }}</div>
+            </div>
+            <form method="post" action="/admin/places/{{ p.place_id }}/delete"
+                  onsubmit="return confirm('Удалить заведение «' + this.dataset.name + '» и все его отзывы?')" data-name="{{ p.place_name }}">
+                <input type="hidden" name="token" value="{{ token }}">
+                <button class="btn btn-outline-danger btn-sm">Удалить заведение</button>
+            </form>
+        </div>
+        {% else %}<p class="text-secondary">Заведений пока нет.</p>{% endfor %}
+    </section>
+    <section class="bg-white shadow-sm rounded-4 p-4" id="reviews">
+        <h2 class="h4">Отзывы</h2>
+        {% for r in reviews %}
+        <article class="border-top py-3 text-break">
+            <a class="link-dark fw-semibold" href="/places/{{ r.place_id }}#reviews">{{ r.place_name }}</a>
+            <div class="text-secondary small">{{ r.username }} · ★ {{ r.rating }} из 5</div>
+            <p class="my-2" style="white-space:pre-wrap">{{ r.review_text }}</p>
+            <form method="post" action="/admin/reviews/{{ r.review_id }}/delete"
+                  onsubmit="return confirm('Удалить этот отзыв?')">
+                <input type="hidden" name="token" value="{{ token }}">
+                <button class="btn btn-outline-danger btn-sm">Удалить отзыв</button>
+            </form>
+        </article>
+        {% else %}<p class="text-secondary">Отзывов пока нет.</p>{% endfor %}
+    </section>
+</div>
+{% endblock %}

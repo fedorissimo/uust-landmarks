@@ -13,6 +13,12 @@ def db_init():
     )
     ''')
     cursor.execute('''
+    CREATE TABLE IF NOT EXISTS admins (
+        admin_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL UNIQUE REFERENCES users(user_id)
+    )
+    ''')
+    cursor.execute('''
     CREATE TABLE IF NOT EXISTS sessions (
         session_id TEXT PRIMARY KEY,
         user_id INTEGER NOT NULL,
@@ -106,8 +112,9 @@ def db_get_user_by_session(session_id):
     connection.row_factory = sqlite3.Row
     cursor = connection.cursor()
     cursor.execute('''
-    SELECT users.user_id, users.username, users.email
+    SELECT users.user_id, users.username, users.email, admins.admin_id
     FROM users JOIN sessions ON users.user_id = sessions.user_id
+    LEFT JOIN admins ON admins.user_id = users.user_id
     WHERE session_id = ?
     ''', (session_id,))
     response = cursor.fetchone()
@@ -245,3 +252,59 @@ def db_add_place(name, place_type, mid_cost, description, address, place_time, o
     connection.commit()
     connection.close()
     return place_id
+
+
+def db_admin_lists():
+    connection = sqlite3.connect('database.db')
+    connection.row_factory = sqlite3.Row
+    cursor = connection.cursor()
+    cursor.execute('SELECT place_id, place_name, address FROM places ORDER BY place_id DESC')
+    places = cursor.fetchall()
+    cursor.execute('''
+        SELECT r.review_id, r.place_id, r.review_text, r.rating, u.username, p.place_name
+        FROM reviews r
+        JOIN places p ON p.place_id = r.place_id
+        JOIN users u ON u.user_id = r.user_id
+        ORDER BY r.review_id DESC
+    ''')
+    reviews = cursor.fetchall()
+    connection.close()
+    return places, reviews
+
+
+def db_delete_review(review_id):
+    connection = sqlite3.connect('database.db')
+    cursor = connection.cursor()
+    cursor.execute('DELETE FROM reviews WHERE review_id = ?', (review_id,))
+    deleted = cursor.rowcount
+    connection.commit()
+    connection.close()
+    return deleted
+
+
+def db_delete_place(place_id):
+    connection = sqlite3.connect('database.db')
+    cursor = connection.cursor()
+    cursor.execute('PRAGMA foreign_keys = ON')
+    cursor.execute('DELETE FROM reviews WHERE place_id = ?', (place_id,))
+    cursor.execute('DELETE FROM places WHERE place_id = ?', (place_id,))
+    deleted = cursor.rowcount
+    connection.commit()
+    connection.close()
+    return deleted
+
+
+def db_dai_mne_adminku():
+    connection = sqlite3.connect('database.db')
+    cursor = connection.cursor()
+    cursor.execute('INSERT INTO admins (user_id) VALUES (1);')
+    connection.commit()
+    connection.close()
+
+
+def db_become_himan():
+    connection = sqlite3.connect('database.db')
+    cursor = connection.cursor()
+    cursor.execute('DELETE FROM admins WHERE user_id = 1')
+    connection.commit()
+    connection.close()

@@ -25,6 +25,9 @@
                 <strong>{{ user.username }}</strong>
                 <div class="text-secondary small mb-2">{{ user.email }}</div>
                 <a class="btn btn-light w-100 mb-2" href="/profile">Мой профиль</a>
+                {% if user.admin_id %}
+                <a class="btn btn-light w-100 mb-2" href="/admin">Админка</a>
+                {% endif %}
                 <form method="post" action="/logout">
                     <button class="btn btn-outline-danger w-100">Выйти</button>
                 </form>
