@@ -210,12 +210,25 @@ def db_add_review(place_id, user_id, rating, text):
     connection = sqlite3.connect('database.db')
     cursor = connection.cursor()
     cursor.execute('PRAGMA foreign_keys = ON')
-    cursor.execute('''
-        INSERT INTO reviews (place_id, user_id, rating, review_text)
-        SELECT place_id, ?, ?, ? FROM places WHERE place_id = ?
-    ''', (user_id, rating, text, place_id))
-    added = cursor.rowcount
-    connection.commit()
+    with connection:
+        cursor.execute('BEGIN IMMEDIATE')
+        cursor.execute('''
+            SELECT review_id FROM reviews
+            WHERE place_id = ? AND user_id = ?
+            LIMIT 1
+        ''', (place_id, user_id))
+        old_review = cursor.fetchone()
+
+        if old_review is not None:
+            cursor.execute('''
+                DELETE FROM reviews WHERE place_id = ? AND user_id = ?
+            ''', (place_id, user_id))
+
+        cursor.execute('''
+            INSERT INTO reviews (place_id, user_id, rating, review_text)
+            SELECT place_id, ?, ?, ? FROM places WHERE place_id = ?
+        ''', (user_id, rating, text, place_id))
+        added = cursor.rowcount
     connection.close()
     return added
 

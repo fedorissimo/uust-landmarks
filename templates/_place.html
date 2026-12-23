@@ -1,0 +1,66 @@
+
+<link rel="stylesheet" href="/static/css/catalog.css">
+<div class="food">
+  <a class="back" href="/?{{ request.url.remove_query_params('place').query }}">← Все заведения</a>
+  <div class="topline flex-wrap mb-2">
+    <h1>{{ place.place_name }}</h1>
+    {% if user %}
+    <button class="w-auto py-2 px-3" type="button" aria-controls="photo-form" aria-expanded="false"
+            onclick="const form = document.getElementById('photo-form'); form.hidden = !form.hidden; this.setAttribute('aria-expanded', !form.hidden)">
+      + Добавить фотографии
+    </button>
+    {% else %}
+    <a class="btn btn-danger add-place" href="/login">+ Добавить фотографии</a>
+    {% endif %}
+  </div>
+  {% if user %}
+  <form id="photo-form" class="bg-white rounded-4 shadow-sm p-3 mb-3" hidden
+        action="/places/{{ place.place_id }}/photos" method="post" enctype="multipart/form-data">
+    <label class="form-label fw-semibold" for="photos">Фотографии заведения</label>
+    <input class="form-control position-static opacity-100 h-auto" type="file" id="photos"
+           name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
+    <div class="form-text">Можно выбрать несколько файлов JPEG, PNG или WebP.</div>
+    <button type="submit" class="w-auto py-2 px-4 mt-3">Загрузить</button>
+  </form>
+  {% endif %}
+  <p><span class="score">★ {{ place.place_rating or '—' }} / 5</span> · {{ place.place_type }} · Отзывов: {{ reviews|length }}</p>
+  <div class="gallery" id="gallery">
+    {% for photo in [place.cover] + photos %}
+    <a class="cover" href="{{ photo }}" target="_blank" rel="noopener">
+      <img src="{{ photo }}" alt="{{ place.place_name }}, фото {{ loop.index }}">
+    </a>
+    {% endfor %}
+  </div>
+  <div class="columns">
+    <div>
+      <h2>О заведении</h2>
+      <p>{{ place.place_description or '—' }}</p>
+      <dl>
+        <dt>Адрес</dt><dd>{{ place.address or '—' }}</dd>
+        <dt>Часы работы</dt><dd>{{ place.place_time or '—' }}</dd>
+        <dt>Приготовление</dt><dd>{{ place.place_order_time ~ ' мин' if place.place_order_time is not none else '—' }}</dd>
+        <dt>Средний чек</dt><dd>{{ place.mid_cost ~ ' ₽' if place.mid_cost is not none else '—' }}</dd>
+      </dl>
+      <h2 id="reviews">Отзывы</h2>
+      {% for r in reviews %}
+      <article><div class="line"><strong>{{ r.username }}</strong><span class="score">★ {{ r.rating }}</span></div>
+        <p>{{ r.body }}</p></article>
+      {% else %}<p>Пока нет отзывов. Расскажите о своём визите первым.</p>{% endfor %}
+    </div>
+    <aside>
+      <h2>Оставить отзыв</h2>
+      {% if user %}
+      <form method="post" action="/places/{{ place.place_id }}/reviews?{{ request.url.remove_query_params('place').query }}">
+        <fieldset><legend>Ваша оценка</legend>
+        {% for n in range(1,6) %}
+          <label><input type="radio" name="rating" value="{{ n }}" required><span>{{ n }} ★</span></label>
+        {% endfor %}
+        </fieldset>
+        <label for="body">Ваши впечатления</label>
+        <textarea id="body" name="body" required maxlength="1500" placeholder="Что стоит попробовать?"></textarea>
+        <button>Опубликовать отзыв</button>
+      </form>
+      {% else %}<a class="back" href="/login">Войдите, чтобы написать отзыв</a>{% endif %}
+    </aside>
+  </div>
+</div>

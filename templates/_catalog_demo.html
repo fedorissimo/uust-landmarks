@@ -1,0 +1,71 @@
+{# Временный каталог, пока GET / не передаёт places. #}
+{% set demo = true %}
+{% set names = ['Бургерная','Тандыр','Обеденный перерыв','Лапша и бульон','Тесто','Лаваш','Зёрна','Сезон'] %}
+{% set descriptions = ['Бургеры на гриле и картофель с домашними соусами.','Плов, мясо на углях и горячие лепёшки.','Домашние обеды и супы. Меню меняется каждый день.','Рамен на насыщенном бульоне и лапша ручной работы.','Пицца из печи на тонком тесте со свежим базиликом.','Шаурма с овощами и соусами на выбор.','Кофе и свежие круассаны. Есть места у окна.','Сезонные блюда и свежие соки.'] %}
+{% set suffixes = ['',' у парка',' на Садовой',' на площади',' у моста',' на Набережной',' у театра',' на Лесной',' в центре',' на Мира',' у сквера',' на Южной',' у озера'] %}
+{% set pics = ['1568901346375-23c9450c58cd','1555939594-58d7cb561ad1','1547592180-85f173990554','1569718212165-3a8278d5f624','1574071318508-1cdbab80d002','1529006557810-274b9b2fc783','1442512595331-e89e73853f31','1512621776951-a57141f2eefd'] %}
+{% set items = [] %}
+{% for i in range(91) %}
+  {% set k = [4,6,3,0,1,5,2,7][i%8] %}
+  {% set _ = items.append(dict(place_id=i+1, place_name=names[k] ~ suffixes[i//8], sort_name=(names[k] ~ suffixes[i//8])|lower|replace('ё','е'), place_type=types[k],
+      place_rating=[5,4.7,4.3,4][(i+i//8)%4], mid_cost=250+50*((i*7)%15), place_order_time=5+5*((i*3+i//8)%8), place_description=descriptions[k],
+      place_time='Ежедневно, 09:00–22:00', address='ул. Садовая, ' ~ (i+1),
+      cover=get_cover(i+1) or 'https://images.unsplash.com/photo-' ~ pics[k] ~ '?auto=format&fit=crop&w=850&q=80')) %}
+{% endfor %}
+{% set kind = request.query_params.get('kind','') %}
+{% set filtered = items|selectattr('place_type','equalto',kind)|list if kind in types else items %}
+{% if low %}{% set filtered = filtered|selectattr('mid_cost','ge',low|int)|list %}{% endif %}
+{% if high %}{% set filtered = filtered|selectattr('mid_cost','le',high|int)|list %}{% endif %}
+{% if order in ('name', 'name_desc') %}
+  {% set filtered = filtered|sort(attribute='sort_name', reverse=(order == 'name_desc')) %}
+{% elif order in ('rating', 'rating_asc') %}
+  {% set filtered = filtered|sort(attribute='place_rating', reverse=(order == 'rating')) %}
+{% elif order in ('time', 'time_desc') %}
+  {% set filtered = filtered|sort(attribute='place_order_time', reverse=(order == 'time_desc')) %}
+{% endif %}
+{% set total = filtered|length %}
+{% set pages = (total+29)//30 %}
+{% set page = request.query_params.get('page',1)|int(1) %}
+{% if page < 1 or page > pages %}{% set page = 1 %}{% endif %}
+{% set number = request.query_params.get('place',0)|int %}
+<small class="text-secondary">Демонстрационный каталог · заведения вымышлены</small>
+{% if 1 <= number <= items|length %}
+  {% set place = items[number-1] %}
+  {% set photos = get_photos(number) or ([] if get_cover(number) else ['https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=850','https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=850']) %}
+  {% set reviews = [] %}
+  {% for name in ['Алина','Илья','Анна'] %}
+    {% set _ = reviews.append(dict(username=name,rating=4 if loop.index0 < ((number-1)+(number-1)//8)%4 else 5,body=['Заказ принесли быстро.','Уютный зал, в обед шумно.','Понравилась подача.'][loop.index0])) %}
+  {% endfor %}
+  <br>
+  {% include "_place.html" %}
+  {% if user %}
+  <script>
+    const form = document.getElementById('demo-review');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = form.elements.body.value.trim();
+      if (!text) return;
+      const review = document.createElement('article');
+      review.textContent = 'Вы · ★ ' + form.elements.rating.value + ' · ' + text;
+      document.getElementById('reviews').after(review);
+      form.reset();
+      review.scrollIntoView({block:'center'});
+    });
+  </script>
+  <small>Демоотзывы видны до обновления страницы.</small>
+  {% endif %}
+{% else %}
+  {% set places = filtered[(page-1)*30:page*30] %}
+  {% include "_catalog.html" %}
+{% endif %}
+<script>
+  for (const image of document.querySelectorAll('.food img')) {
+    const fallback = () => {
+      image.parentElement.style.cssText += ';display:grid;place-items:center;background:#fbe9dd;font-size:60px';
+      image.replaceWith('🍽️');
+    };
+    image.onerror = fallback;
+    if (image.complete && !image.naturalWidth) fallback();
+  }
+</script>
+

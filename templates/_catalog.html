@@ -1,0 +1,60 @@
+
+<link rel="stylesheet" href="/static/css/catalog.css?v=2">
+<div class="food">
+  <div class="topline flex-wrap">
+    <h1>Где поесть</h1>
+    <div class="found">
+      <span>Найдено: {{ total }}</span>
+      <a class="btn btn-danger add-place" href="/places/add">Добавить заведение</a>
+    </div>
+  </div>
+  <form method="get" action="/" class="filters">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <fieldset><legend>Средний чек, ₽</legend>
+      <input type="number" min="0" name="min_price" aria-label="Цена от" placeholder="От" value="{{ low }}">
+      <input type="number" min="0" name="max_price" aria-label="Цена до" placeholder="До" value="{{ high }}">
+    </fieldset>
+    <label>Сортировка
+      <select name="sort">
+        {% for key,title in [
+          ('', 'По умолчанию'),
+          ('name', 'Название · А–Я'),
+          ('name_desc', 'Название · Я–А'),
+          ('rating', 'Рейтинг · сначала высокий'),
+          ('rating_asc', 'Рейтинг · сначала низкий'),
+          ('time', 'Приготовление · быстрее'),
+          ('time_desc', 'Приготовление · дольше')
+        ] %}
+        <option value="{{ key }}" {% if order == key %}selected{% endif %}>{{ title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">Применить</button><a class="back" href="/">Сбросить</a>
+  </form>
+  {% if low and high and low|int > high|int %}<p role="alert">Цена «от» не должна превышать цену «до».</p>{% endif %}
+  <nav class="types" aria-label="Тип заведения">
+    {% for t in ('',) + types %}
+    <a href="/?{{ request.url.include_query_params(kind=t).remove_query_params(['page','place']).query }}" {% if kind == t %}aria-current="true"{% endif %}>{{ t or 'Все места' }}</a>
+    {% endfor %}
+  </nav>
+  <div class="places">
+    {% for p in places %}
+    <a class="venue" href="{% if demo %}/?place={{ p.place_id }}&{% else %}/places/{{ p.place_id }}?{% endif %}{{ request.url.remove_query_params('place').query }}">
+      <div class="cover"><img loading="lazy" src="{{ p.cover }}" alt="{{ p.place_name }}"></div>
+      <div class="summary">
+        <strong>{{ p.place_name }}</strong><b>{{ p.mid_cost if p.mid_cost is not none else '—' }} ₽</b>
+        <small>{{ p.place_type }}{% if p.place_order_time %} · {{ p.place_order_time }} мин{% endif %}</small><span class="score">★ {{ p.place_rating or '—' }}</span></div>
+
+    </a>
+    {% else %}<p>Здесь пока нет заведений.</p>{% endfor %}
+  </div>
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="Страницы">
+    {% for n in range(1, pages+1) %}
+      {% if n == 1 or n == pages or (n-page)|abs <= 2 %}
+        <a href="/?{{ request.url.include_query_params(page=n).remove_query_params('place').query }}" {% if n == page %}aria-current="page"{% endif %}>{{ n }}</a>
+      {% elif (n-page)|abs == 3 %}<span>…</span>{% endif %}
+    {% endfor %}
+  </nav>
+  {% endif %}
+</div>

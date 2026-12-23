@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-card mx-auto bg-white rounded-4 shadow-sm p-4">
+    <h1 class="h3 mb-4">Мой профиль</h1>
+    <dl><dt>Имя</dt><dd>{{ user.username }}</dd>
+        <dt>Электронная почта</dt><dd>{{ user.email }}</dd></dl>
+    <a href="/" class="btn btn-danger">К заведениям</a>
+</section>
+{% endblock %}

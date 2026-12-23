@@ -2,6 +2,7 @@ import os
 import secrets
 import sqlite3
 
+from weather import give_me_the_weather
 from fastapi import FastAPI, Request, Form, HTTPException, UploadFile, File
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import RedirectResponse
@@ -34,10 +35,13 @@ def get_photos(place_id):
 
 def common_context(request: Request):
     session_id = request.cookies.get('session_id')
-    print(request.cookies)
-    print(session_id)
+    #print(request.cookies)
+    #print(session_id)
     user = database.db_get_user_by_session(session_id) if session_id else None
-    return {'user': user, 'temperature': 'арктика°C'}
+    try:
+        return {'user': user, 'temperature': f'Температура в Уфе:{round(give_me_the_weather(), 1)}°C'}
+    except KeyError:
+        return {'user': user, 'temperature': f'Настройте API для показа температуры'}
 
 
 templates = Jinja2Templates(directory='templates', context_processors=[common_context])
