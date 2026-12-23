@@ -13,6 +13,10 @@
         <a href="/">
             <img src="{{ url_for('static', path='/img/logo.svg') }}" height="40" alt="Мой сайт — на главную">
         </a>
+        <span class="ms-auto me-3 text-white fw-semibold text-nowrap">
+            <span class="visually-hidden">Температура: </span>
+            {{ temperature or '— °C' }}
+        </span>
         {% if user %}
         <details class="position-relative">
             <summary class="rounded-circle bg-white text-danger fw-bold text-center list-unstyled"

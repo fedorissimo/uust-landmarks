@@ -218,3 +218,17 @@ def db_add_review(place_id, user_id, rating, text):
     connection.commit()
     connection.close()
     return added
+
+
+def db_add_place(name, place_type, mid_cost, description, address, place_time, order_time):
+    connection = sqlite3.connect('database.db')
+    cursor = connection.cursor()
+    cursor.execute('''
+        INSERT INTO places (place_name, place_type, mid_cost, place_description,
+                            address, place_time, place_order_time)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    ''', (name, place_type, mid_cost, description, address, place_time, order_time))
+    place_id = cursor.lastrowid
+    connection.commit()
+    connection.close()
+    return place_id
