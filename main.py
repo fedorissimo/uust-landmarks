@@ -1,9 +1,7 @@
-
-from weather import give_me_the_weather
-from fastapi import FastAPI, Request, Form, HTTPException, UploadFile, File
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from pwdlib import PasswordHash
-import database
+import database, os
 from pages.home import router as home_router
 from pages.login import router as login_router
 from pages.register import router as register_router
@@ -18,6 +16,8 @@ from pages.ping import router as ping_router
 
 
 PLACE_TYPES = ('Фастфуд', 'Национальная кухня', 'Столовая', 'Азиатская кухня', 'Пиццерия', 'Шаурма', 'Кофейня', 'Другое')
+os.makedirs('media/covers', exist_ok=True)
+os.makedirs('media/photos', exist_ok=True)
 
 app = FastAPI()
 app.mount('/static', StaticFiles(directory='static'), name='static')
