@@ -9,10 +9,10 @@ router = APIRouter(tags=['Состояние'])
 password_hasher = PasswordHash.recommended()
 
 @router.post('/register')
-def register(name: str = Form(min_length=1, max_length=20),
+def register(name: str = Form(min_length=6, max_length=20),
              email: str = Form(),
-             password: str = Form(min_length=1, max_length=25),
-             repeat: str = Form(min_length=1, max_length=25)):
+             password: str = Form(min_length=6, max_length=25),
+             repeat: str = Form(min_length=6, max_length=25)):
     if password != repeat:
         return RedirectResponse('/login?error=repeat#register', status_code=303)
     if database.db_check_if_email_used(email) != []:
