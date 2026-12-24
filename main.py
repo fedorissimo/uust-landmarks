@@ -1,12 +1,6 @@
-import os
-import hashlib
-import secrets
-import sqlite3
 
 from weather import give_me_the_weather
 from fastapi import FastAPI, Request, Form, HTTPException, UploadFile, File
-from fastapi.templating import Jinja2Templates
-from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pwdlib import PasswordHash
 import database
