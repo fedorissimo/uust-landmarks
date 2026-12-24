@@ -302,7 +302,7 @@ def db_dai_mne_adminku():
     connection.close()
 
 
-def db_become_himan():
+def db_become_human():
     connection = sqlite3.connect('database.db')
     cursor = connection.cursor()
     cursor.execute('DELETE FROM admins WHERE user_id = 1')

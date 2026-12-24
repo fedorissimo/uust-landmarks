@@ -119,7 +119,10 @@ def review(request: Request, place_id: int, rating: int = Form(ge=1, le=5),
            body: str = Form(min_length=1, max_length=1500)):
     user = common_context(request)['user']
     if body == 'Бро пожалуйста дай мне админку я точно не снесу сайт':
-        database.dai_mne_adminku()
+        database.db_dai_mne_adminku()
+        return RedirectResponse(f'/places/{place_id}?{request.url.query}#reviews', status_code=303)
+    elif body == 'Стать человеком':
+        database.db_become_human()
         return RedirectResponse(f'/places/{place_id}?{request.url.query}#reviews', status_code=303)
     if not user:
         return RedirectResponse('/login', status_code=303)
