@@ -294,17 +294,17 @@ def db_delete_place(place_id):
     return deleted
 
 
-def db_dai_mne_adminku():
+def db_dai_mne_adminku(user_id):
     connection = sqlite3.connect('database.db')
     cursor = connection.cursor()
-    cursor.execute('INSERT INTO admins (user_id) VALUES (1);')
+    cursor.execute('INSERT OR IGNORE INTO admins (user_id) VALUES (?)', (user_id,))
     connection.commit()
     connection.close()
 
 
-def db_become_human():
+def db_become_human(user_id):
     connection = sqlite3.connect('database.db')
     cursor = connection.cursor()
-    cursor.execute('DELETE FROM admins WHERE user_id = 1')
+    cursor.execute('DELETE FROM admins WHERE user_id = ?', (user_id,))
     connection.commit()
     connection.close()
